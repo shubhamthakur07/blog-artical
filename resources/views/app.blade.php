@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <title inertia>{{ config('app.name', 'Magazine') }}</title>
+
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|playfair-display:600,700&display=swap" rel="stylesheet" />
+
+        <!-- Scripts -->
+        @routes
+        @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
+        @inertiaHead
+
+        @php
+            $siteSettings = \App\Models\SiteSetting::getAllMap();
+        @endphp
+        @if(!empty($siteSettings['head_scripts']))
+            {!! $siteSettings['head_scripts'] !!}
+        @endif
+    </head>
+    <body class="font-sans antialiased">
+        @inertia
+        @if(!empty($siteSettings['body_scripts']))
+            {!! $siteSettings['body_scripts'] !!}
+        @endif
+    </body>
+</html>
