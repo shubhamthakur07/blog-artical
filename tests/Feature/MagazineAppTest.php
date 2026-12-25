@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdSlot;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\ContactMessage;
+use App\Models\MenuItem;
+use App\Models\Page;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -42,6 +45,7 @@ class MagazineAppTest extends TestCase
         $this->get('/categories')->assertStatus(200);
         $this->get('/about-us')->assertStatus(200);
         $this->get('/contact-us')->assertStatus(200);
+        $this->get('/?q=Focaccia')->assertStatus(200);
     }
 
     public function test_sitemap_xml_is_generated_dynamically(): void
@@ -82,11 +86,12 @@ class MagazineAppTest extends TestCase
         $this->actingAs($admin)->get('/admin')->assertStatus(200);
     }
 
-    public function test_admin_can_create_article_and_update_site_settings(): void
+    public function test_admin_can_manage_all_resources(): void
     {
         $admin = User::where('email', 'admin@example.com')->firstOrFail();
         $category = Category::firstOrFail();
 
+        // Articles create + update + delete
         $this->actingAs($admin)
             ->post('/admin/articles', [
                 'category_id' => $category->id,
@@ -98,11 +103,56 @@ class MagazineAppTest extends TestCase
             ])
             ->assertRedirect('/admin/articles');
 
-        $this->assertDatabaseHas('articles', [
-            'slug' => 'autumn-pumpkin-soup',
-            'status' => 'published',
-        ]);
+        $article = Article::where('slug', 'autumn-pumpkin-soup')->firstOrFail();
+        $this->actingAs($admin)->get("/admin/articles/{$article->id}/edit")->assertStatus(200);
+        $this->actingAs($admin)->delete("/admin/articles/{$article->id}")->assertRedirect();
 
+        // Categories CRUD
+        $this->actingAs($admin)->get('/admin/categories')->assertStatus(200);
+        $this->actingAs($admin)->post('/admin/categories', ['name' => 'Desserts', 'is_active' => true])->assertRedirect();
+        $this->assertDatabaseHas('categories', ['slug' => 'desserts']);
+
+        // Pages CRUD
+        $this->actingAs($admin)->get('/admin/pages')->assertStatus(200);
+        $this->actingAs($admin)->post('/admin/pages', [
+            'title' => 'Advertise With Us',
+            'content' => '<p>Media kit</p>',
+            'is_active' => true,
+        ])->assertRedirect('/admin/pages');
+        $this->assertDatabaseHas('pages', ['slug' => 'advertise-with-us']);
+
+        // Menu Builder
+        $this->actingAs($admin)->get('/admin/menu')->assertStatus(200);
+        $this->actingAs($admin)->post('/admin/menu', [
+            'label' => 'Shop',
+            'type' => 'url',
+            'url' => 'https://example.com',
+            'sort_order' => 5,
+            'open_in_new_tab' => true,
+            'is_active' => true,
+        ])->assertRedirect();
+        $this->assertDatabaseHas('menu_items', ['label' => 'Shop']);
+
+        // Ad Slots
+        $this->actingAs($admin)->get('/admin/ads')->assertStatus(200);
+        $slot = AdSlot::firstOrFail();
+        $this->actingAs($admin)->put("/admin/ads/{$slot->id}", [
+            'ad_code' => '<div>Test Ad</div>',
+            'is_active' => true,
+        ])->assertRedirect();
+
+        // Messages Inbox
+        $msg = ContactMessage::create([
+            'name' => 'Bob',
+            'email' => 'bob@example.com',
+            'subject' => 'Hello',
+            'message' => 'Test',
+        ]);
+        $this->actingAs($admin)->get('/admin/messages')->assertStatus(200);
+        $this->actingAs($admin)->patch("/admin/messages/{$msg->id}/toggle-read")->assertRedirect();
+        $this->assertDatabaseHas('contact_messages', ['id' => $msg->id, 'is_read' => true]);
+
+        // Site Settings
         $this->actingAs($admin)
             ->post('/admin/settings', [
                 'site_name' => 'Updated Kitchen Mag',
