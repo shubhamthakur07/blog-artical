@@ -165,9 +165,6 @@ const socialLinks = computed(() => {
                     >
                         {{ social.label }}
                     </a>
-                    <Link href="/sitemap.xml" class="hover:text-gray-800 transition-colors" onclick="window.location='/sitemap.xml'; return false;">
-                        Sitemap
-                    </Link>
                     <Link
                         :href="page.props.auth?.user?.is_admin ? '/admin' : '/login'"
                         class="hover:text-gray-800 transition-colors"
