@@ -36,7 +36,7 @@ const submitContact = () => {
 
 <template>
     <Head>
-        <title>{{ page.meta_title || `${page.title} — ${settings.site_name || 'Magazine'}` }}</title>
+        <title>{{ page.meta_title || `${page.title} — ${settings.site_name || 'Keto Burn Guide'}` }}</title>
         <meta name="description" :content="page.meta_description || settings.default_meta_description" />
     </Head>
 

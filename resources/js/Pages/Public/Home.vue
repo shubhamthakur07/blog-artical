@@ -38,7 +38,7 @@ const clearSearch = () => {
 
 <template>
     <Head>
-        <title>{{ settings.default_meta_title || settings.site_name }}</title>
+        <title>{{ settings.default_meta_title || settings.site_name || 'Keto Burn Guide' }}</title>
         <meta name="description" :content="settings.default_meta_description || settings.site_tagline" />
         <meta property="og:title" :content="settings.default_meta_title || settings.site_name" />
         <meta property="og:description" :content="settings.default_meta_description || settings.site_tagline" />

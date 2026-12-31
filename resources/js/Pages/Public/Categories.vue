@@ -17,7 +17,7 @@ const primaryColor = computed(() => settings.value.primary_color || '#6fb3b8');
 
 <template>
     <Head>
-        <title>{{ `Categories — ${settings.site_name || 'Magazine'}` }}</title>
+        <title>{{ `Categories — ${settings.site_name || 'Keto Burn Guide'}` }}</title>
         <meta name="description" :content="settings.default_meta_description" />
     </Head>
 

@@ -4,7 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Magazine') }}</title>
+        <title inertia>@yield('title', 'Keto Burn Guide')</title>
+        <link rel="canonical" href="@yield('canonical', url()->current())">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

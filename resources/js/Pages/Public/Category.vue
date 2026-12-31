@@ -22,7 +22,7 @@ const settings = computed(() => page.props.site_settings || {});
 
 <template>
     <Head>
-        <title>{{ `${category.name} — ${settings.site_name || 'Magazine'}` }}</title>
+        <title>{{ `${category.name} — ${settings.site_name || 'Keto Burn Guide'}` }}</title>
         <meta name="description" :content="category.description || settings.default_meta_description" />
     </Head>
 

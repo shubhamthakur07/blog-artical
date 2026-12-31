@@ -21,7 +21,7 @@ const settings = computed(() => page.props.site_settings || {});
 const adSlots = computed(() => page.props.ad_slots || {});
 const primaryColor = computed(() => settings.value.primary_color || '#6fb3b8');
 
-const metaTitle = computed(() => props.article.meta_title || `${props.article.title} — ${settings.value.site_name || 'Magazine'}`);
+const metaTitle = computed(() => props.article.meta_title || `${props.article.title} — ${settings.value.site_name || 'Keto Burn Guide'}`);
 const metaDescription = computed(() => props.article.meta_description || props.article.excerpt || settings.value.default_meta_description);
 
 const formattedDate = computed(() => {
