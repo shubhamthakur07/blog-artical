@@ -167,4 +167,38 @@ class MagazineAppTest extends TestCase
             'value' => 'Updated Kitchen Mag',
         ]);
     }
+
+    public function test_running_seeder_again_does_not_overwrite_user_data(): void
+    {
+        $admin = User::where('email', 'admin@example.com')->firstOrFail();
+        $admin->update(['name' => 'Custom Owner Name']);
+
+        \App\Models\SiteSetting::setMany(['site_name' => 'My Real Brand']);
+
+        $slot = AdSlot::firstOrFail();
+        $slot->update(['ad_code' => '<script>/* real adsense */</script>', 'is_active' => true]);
+
+        $article = Article::firstOrFail();
+        $article->update(['title' => 'User Edited Article Title']);
+
+        $page = Page::where('slug', 'about-us')->firstOrFail();
+        $page->update(['content' => '<p>User custom about page</p>']);
+
+        $category = Category::firstOrFail();
+        $category->update(['name' => 'Custom Category Name']);
+
+        // Re-run seeder as happens on redeploy/restart
+        $this->seed();
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id, 'name' => 'Custom Owner Name']);
+        $this->assertDatabaseHas('site_settings', ['key' => 'site_name', 'value' => 'My Real Brand']);
+        $this->assertDatabaseHas('ad_slots', [
+            'id' => $slot->id,
+            'ad_code' => '<script>/* real adsense */</script>',
+            'is_active' => true,
+        ]);
+        $this->assertDatabaseHas('articles', ['id' => $article->id, 'title' => 'User Edited Article Title']);
+        $this->assertDatabaseHas('pages', ['id' => $page->id, 'content' => '<p>User custom about page</p>']);
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Custom Category Name']);
+    }
 }

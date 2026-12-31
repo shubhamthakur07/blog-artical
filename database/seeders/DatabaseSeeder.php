@@ -17,55 +17,63 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Admin User
-        User::updateOrCreate(
-            ['email' => 'admin@example.com'],
-            [
-                'name' => 'Site Admin',
-                'password' => Hash::make('password'),
-                'is_admin' => true,
-                'email_verified_at' => now(),
-            ]
-        );
-
-        // 2. Site Settings
-        SiteSetting::setMany(SiteSetting::defaults());
-
-        // 3. Categories
-        $categories = [
-            [
-                'name' => 'Recipes',
-                'slug' => 'recipes',
-                'description' => 'Approachable, flavor-packed recipes for weeknight dinners and weekend baking.',
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Kitchen Guides',
-                'slug' => 'kitchen-guides',
-                'description' => 'Essential techniques, pantry staples, and equipment tips for confident cooking.',
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Seasonal Stories',
-                'slug' => 'seasonal-stories',
-                'description' => 'Slow living, farmers market finds, and entertaining ideas for every season.',
-                'is_active' => true,
-            ],
-        ];
-
-        $createdCategories = [];
-        foreach ($categories as $cat) {
-            $createdCategories[$cat['slug']] = Category::updateOrCreate(
-                ['slug' => $cat['slug']],
-                $cat
+        // 1. Admin User (only create if no admin user exists yet)
+        if (User::where('is_admin', true)->doesntExist()) {
+            User::firstOrCreate(
+                ['email' => 'admin@example.com'],
+                [
+                    'name' => 'Site Admin',
+                    'password' => Hash::make('password'),
+                    'is_admin' => true,
+                    'email_verified_at' => now(),
+                ]
             );
         }
 
-        // 4. Generate 6 clean SVG placeholder images in public storage
-        $this->seedPlaceholderImages();
+        // 2. Site Settings (only insert missing default keys; never overwrite user settings)
+        foreach (SiteSetting::defaults() as $key => $value) {
+            SiteSetting::firstOrCreate(
+                ['key' => $key],
+                ['value' => $value]
+            );
+        }
 
-        // 5. Sample Articles (6)
-        $articles = [
+        // 3. Categories & Sample Articles (only seed on a fresh database)
+        if (Category::count() === 0 && Article::count() === 0) {
+            $categories = [
+                [
+                    'name' => 'Recipes',
+                    'slug' => 'recipes',
+                    'description' => 'Approachable, flavor-packed recipes for weeknight dinners and weekend baking.',
+                    'is_active' => true,
+                ],
+                [
+                    'name' => 'Kitchen Guides',
+                    'slug' => 'kitchen-guides',
+                    'description' => 'Essential techniques, pantry staples, and equipment tips for confident cooking.',
+                    'is_active' => true,
+                ],
+                [
+                    'name' => 'Seasonal Stories',
+                    'slug' => 'seasonal-stories',
+                    'description' => 'Slow living, farmers market finds, and entertaining ideas for every season.',
+                    'is_active' => true,
+                ],
+            ];
+
+            $createdCategories = [];
+            foreach ($categories as $cat) {
+                $createdCategories[$cat['slug']] = Category::firstOrCreate(
+                    ['slug' => $cat['slug']],
+                    $cat
+                );
+            }
+
+            // 4. Generate 6 clean SVG placeholder images in public storage
+            $this->seedPlaceholderImages();
+
+            // 5. Sample Articles (6)
+            $articles = [
             [
                 'category_id' => $createdCategories['recipes']->id,
                 'title' => 'Roasted Garlic & Herb Focaccia Bread',
@@ -146,61 +154,65 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        foreach ($articles as $article) {
-            Article::updateOrCreate(['slug' => $article['slug']], $article);
+            foreach ($articles as $article) {
+                Article::firstOrCreate(['slug' => $article['slug']], $article);
+            }
         }
 
-        // 6. Static Pages
-        $pages = [
-            [
-                'title' => 'About Us',
-                'slug' => 'about-us',
-                'content' => '<p>Welcome to <strong>Hearth &amp; Whisk</strong>, an independent food and lifestyle magazine dedicated to approachable cooking, seasonal ingredients, and the simple joy of gathering around the table.</p><p>Every recipe we publish is tested in a real home kitchen so you can cook with confidence—whether it is a 20-minute Tuesday pasta or a slow Sunday bake.</p>',
-                'meta_title' => 'About Us — Hearth & Whisk',
-                'meta_description' => 'Learn more about Hearth & Whisk, our kitchen philosophy, and our editorial team.',
-                'is_active' => true,
-            ],
-            [
-                'title' => 'Contact Us',
-                'slug' => 'contact-us',
-                'content' => '<p>Have a question about a recipe, a partnership inquiry, or just want to say hello? Fill out the form below and our editorial team will get back to you soon.</p>',
-                'meta_title' => 'Contact Us — Hearth & Whisk',
-                'meta_description' => 'Get in touch with the Hearth & Whisk editorial team.',
-                'is_active' => true,
-            ],
-            [
-                'title' => 'Privacy Policy',
-                'slug' => 'privacy-policy',
-                'content' => '<p>Your privacy is important to us. We only collect information you voluntarily provide through our contact forms, and we never sell your personal data to third parties.</p>',
-                'meta_title' => 'Privacy Policy — Hearth & Whisk',
-                'meta_description' => 'Read our privacy policy and how we handle your data.',
-                'is_active' => true,
-            ],
-        ];
+        // 6. Static Pages (only seed on a fresh database)
+        if (Page::count() === 0) {
+            $pages = [
+                [
+                    'title' => 'About Us',
+                    'slug' => 'about-us',
+                    'content' => '<p>Welcome to <strong>Hearth &amp; Whisk</strong>, an independent food and lifestyle magazine dedicated to approachable cooking, seasonal ingredients, and the simple joy of gathering around the table.</p><p>Every recipe we publish is tested in a real home kitchen so you can cook with confidence—whether it is a 20-minute Tuesday pasta or a slow Sunday bake.</p>',
+                    'meta_title' => 'About Us — Hearth & Whisk',
+                    'meta_description' => 'Learn more about Hearth & Whisk, our kitchen philosophy, and our editorial team.',
+                    'is_active' => true,
+                ],
+                [
+                    'title' => 'Contact Us',
+                    'slug' => 'contact-us',
+                    'content' => '<p>Have a question about a recipe, a partnership inquiry, or just want to say hello? Fill out the form below and our editorial team will get back to you soon.</p>',
+                    'meta_title' => 'Contact Us — Hearth & Whisk',
+                    'meta_description' => 'Get in touch with the Hearth & Whisk editorial team.',
+                    'is_active' => true,
+                ],
+                [
+                    'title' => 'Privacy Policy',
+                    'slug' => 'privacy-policy',
+                    'content' => '<p>Your privacy is important to us. We only collect information you voluntarily provide through our contact forms, and we never sell your personal data to third parties.</p>',
+                    'meta_title' => 'Privacy Policy — Hearth & Whisk',
+                    'meta_description' => 'Read our privacy policy and how we handle your data.',
+                    'is_active' => true,
+                ],
+            ];
 
-        $createdPages = [];
-        foreach ($pages as $page) {
-            $createdPages[$page['slug']] = Page::updateOrCreate(
-                ['slug' => $page['slug']],
-                $page
-            );
+            foreach ($pages as $page) {
+                Page::firstOrCreate(['slug' => $page['slug']], $page);
+            }
         }
 
         // 7. Default Navbar Items (Home, About Us, Categories, Contact Us)
         if (MenuItem::count() === 0) {
+            $aboutPage = Page::where('slug', 'about-us')->first();
+            $contactPage = Page::where('slug', 'contact-us')->first();
+
             MenuItem::create([
                 'label' => 'Home',
                 'type' => 'home',
                 'sort_order' => 1,
                 'is_active' => true,
             ]);
-            MenuItem::create([
-                'label' => 'About Us',
-                'type' => 'page',
-                'reference_id' => $createdPages['about-us']->id,
-                'sort_order' => 2,
-                'is_active' => true,
-            ]);
+            if ($aboutPage) {
+                MenuItem::create([
+                    'label' => 'About Us',
+                    'type' => 'page',
+                    'reference_id' => $aboutPage->id,
+                    'sort_order' => 2,
+                    'is_active' => true,
+                ]);
+            }
             MenuItem::create([
                 'label' => 'Categories',
                 'type' => 'url',
@@ -208,16 +220,18 @@ class DatabaseSeeder extends Seeder
                 'sort_order' => 3,
                 'is_active' => true,
             ]);
-            MenuItem::create([
-                'label' => 'Contact Us',
-                'type' => 'page',
-                'reference_id' => $createdPages['contact-us']->id,
-                'sort_order' => 4,
-                'is_active' => true,
-            ]);
+            if ($contactPage) {
+                MenuItem::create([
+                    'label' => 'Contact Us',
+                    'type' => 'page',
+                    'reference_id' => $contactPage->id,
+                    'sort_order' => 4,
+                    'is_active' => true,
+                ]);
+            }
         }
 
-        // 8. Ad Slots
+        // 8. Ad Slots (only insert missing slot locations; never overwrite user ad_code)
         $adSlots = [
             ['name' => 'Header Banner (728x90)', 'location' => 'header_banner', 'ad_code' => '<div class="text-center py-3 px-4 bg-white/80 border border-dashed border-gray-300 rounded-lg text-xs text-gray-500">Header Banner Ad Slot (728x90)</div>', 'is_active' => false],
             ['name' => 'Left Sidebar Sticky (160x600)', 'location' => 'left_sidebar', 'ad_code' => '<div class="p-4 bg-white/80 border border-dashed border-gray-300 rounded-lg text-xs text-gray-500 text-center">Left Sticky Ad</div>', 'is_active' => false],
@@ -227,7 +241,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($adSlots as $slot) {
-            AdSlot::updateOrCreate(['location' => $slot['location']], $slot);
+            AdSlot::firstOrCreate(['location' => $slot['location']], $slot);
         }
     }
 

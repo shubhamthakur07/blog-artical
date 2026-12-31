@@ -12,7 +12,19 @@ fi
 
 php artisan storage:link || true
 php artisan migrate --force
-php artisan db:seed --force
+
+# Only run initial seed when the database has no users yet
+NEEDS_SEED=$(php <<'PHP'
+<?php
+require '/var/www/html/vendor/autoload.php';
+$app = require '/var/www/html/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+echo \App\Models\User::count() === 0 ? '1' : '0';
+PHP
+)
+if [ "$NEEDS_SEED" = "1" ]; then
+    php artisan db:seed --force
+fi
 
 # Ensure Apache (www-data) owns storage, cache, and sqlite database directory
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
