@@ -12,6 +12,7 @@ import {
     Mail,
     ExternalLink,
     LogOut,
+    Database,
     X,
     CheckCircle2,
     AlertCircle,
@@ -102,6 +103,14 @@ const navItems = [
             </nav>
 
             <div class="p-3 border-t border-slate-800 space-y-1">
+                <a
+                    v-if="user?.is_admin"
+                    href="/admin/backup/download"
+                    class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-teal-300 hover:bg-slate-800 hover:text-teal-200 transition-colors"
+                >
+                    <Database class="w-4 h-4 shrink-0" />
+                    <span>Backup Database (.sql)</span>
+                </a>
                 <a
                     href="/"
                     target="_blank"

@@ -2,6 +2,7 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
+import { Download } from 'lucide-vue-next';
 
 const props = defineProps({
     settings: {
@@ -182,5 +183,22 @@ const submit = () => {
                 </button>
             </div>
         </form>
+
+        <!-- Database Backup Section -->
+        <section class="bg-white rounded-xl border border-gray-200 p-6 mt-6 max-w-4xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-base font-semibold text-gray-900">Database Backup</h2>
+                <p class="text-sm text-gray-500 mt-1">
+                    Export the entire database schema and data as a downloadable <code class="font-mono text-gray-700">.sql</code> file.
+                </p>
+            </div>
+            <a
+                href="/admin/backup/download"
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors shrink-0"
+            >
+                <Download class="w-4 h-4" />
+                <span>Download .sql Backup</span>
+            </a>
+        </section>
     </AdminLayout>
 </template>

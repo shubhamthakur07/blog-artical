@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DatabaseBackupController;
 use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\SiteSettingController;
@@ -44,6 +45,9 @@ Route::middleware(['auth', 'admin'])
         // Site Settings
         Route::get('/settings', [SiteSettingController::class, 'edit'])->name('settings.edit');
         Route::post('/settings', [SiteSettingController::class, 'update'])->name('settings.update');
+
+        // Database SQL Backup
+        Route::get('/backup/download', [DatabaseBackupController::class, 'download'])->name('backup.download');
 
         // Navbar / Menu Builder
         Route::get('/menu', [MenuItemController::class, 'index'])->name('menu.index');

@@ -1,7 +1,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
-import { FileText, CheckCircle, FolderTree, Mail, Plus } from 'lucide-vue-next';
+import { FileText, CheckCircle, FolderTree, Mail, Plus, Download, Database } from 'lucide-vue-next';
 
 defineProps({
     stats: { type: Object, required: true },
@@ -67,6 +67,28 @@ defineProps({
                     <Mail class="w-6 h-6" />
                 </div>
             </div>
+        </div>
+
+        <!-- Database Backup Quick Action -->
+        <div class="bg-white rounded-xl border border-gray-200 p-5 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="p-3 rounded-lg bg-teal-50 text-teal-600 shrink-0">
+                    <Database class="w-6 h-6" />
+                </div>
+                <div>
+                    <h2 class="text-sm font-semibold text-gray-900">Database Backup</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">
+                        Download a complete <code class="font-mono text-gray-700">.sql</code> snapshot of all tables and records.
+                    </p>
+                </div>
+            </div>
+            <a
+                href="/admin/backup/download"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors shrink-0"
+            >
+                <Download class="w-4 h-4" />
+                <span>Download .sql Backup</span>
+            </a>
         </div>
 
         <!-- Quick Actions + Recent Tables -->
