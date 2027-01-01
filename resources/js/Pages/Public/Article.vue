@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import ArticleCard from '@/Components/ArticleCard.vue';
 import AdSlotRenderer from '@/Components/AdSlotRenderer.vue';
+import { useSchemaMarkup } from '@/composables/useSchemaMarkup';
 
 const props = defineProps({
     article: {
@@ -23,6 +24,8 @@ const primaryColor = computed(() => settings.value.primary_color || '#6fb3b8');
 
 const metaTitle = computed(() => props.article.meta_title || `${props.article.title} — ${settings.value.site_name || 'Keto Burn Guide'}`);
 const metaDescription = computed(() => props.article.meta_description || props.article.excerpt || settings.value.default_meta_description);
+
+useSchemaMarkup(() => props.article?.schema_markup);
 
 const formattedDate = computed(() => {
     const raw = props.article.published_at || props.article.created_at;

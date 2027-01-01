@@ -2,6 +2,7 @@
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import { useSchemaMarkup } from '@/composables/useSchemaMarkup';
 
 const props = defineProps({
     page: {
@@ -18,6 +19,8 @@ const inertiaPage = usePage();
 const settings = computed(() => inertiaPage.props.site_settings || {});
 const primaryColor = computed(() => settings.value.primary_color || '#6fb3b8');
 const flashSuccess = computed(() => inertiaPage.props.flash?.success);
+
+useSchemaMarkup(() => props.page?.schema_markup);
 
 const form = useForm({
     name: '',

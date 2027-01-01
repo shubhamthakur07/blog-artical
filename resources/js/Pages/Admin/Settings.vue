@@ -26,11 +26,12 @@ const form = useForm({
     social_youtube: props.settings.social_youtube || '',
     default_meta_title: props.settings.default_meta_title || '',
     default_meta_description: props.settings.default_meta_description || '',
+    default_schema_markup: props.settings.default_schema_markup || '',
     head_scripts: props.settings.head_scripts || '',
     body_scripts: props.settings.body_scripts || '',
 });
 
-const logoPreview = ref(props.settings.site_logo ? `/storage/${props.settings.site_logo}` : null);
+const logoPreview = ref(props.settings.site_logo_url || null);
 
 const onLogoChange = (e) => {
     const file = e.target.files[0];
@@ -162,6 +163,20 @@ const submit = () => {
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Default Meta Description</label>
                     <textarea v-model="form.default_meta_description" rows="2" class="w-full rounded-lg border-gray-300" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Global / Sitewide Schema Markup (JSON-LD)</label>
+                    <textarea
+                        v-model="form.default_schema_markup"
+                        rows="5"
+                        spellcheck="false"
+                        class="w-full rounded-lg border-gray-300 font-mono text-xs"
+                        placeholder='{"@context": "https://schema.org", "@type": "WebSite", "name": "..."}'
+                    />
+                    <p class="text-xs text-gray-500 mt-1">
+                        Paste raw JSON-LD or &lt;script type="application/ld+json"&gt;...&lt;/script&gt; for Organization/WebSite schema across all pages.
+                    </p>
+                    <p v-if="form.errors.default_schema_markup" class="text-xs text-red-600 mt-1">{{ form.errors.default_schema_markup }}</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Header Scripts (&lt;head&gt; — Google Analytics, AdSense, verification tags)</label>

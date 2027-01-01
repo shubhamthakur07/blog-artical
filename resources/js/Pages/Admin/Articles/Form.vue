@@ -30,6 +30,7 @@ const form = useForm({
     remove_featured_image: false,
     meta_title: props.article?.meta_title || '',
     meta_description: props.article?.meta_description || '',
+    schema_markup: props.article?.schema_markup || '',
     status: props.article?.status || 'draft',
     is_featured: props.article?.is_featured ?? false,
     published_at: formatDatetimeLocal(props.article?.published_at),
@@ -109,6 +110,22 @@ const submit = () => {
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Meta Description</label>
                         <textarea v-model="form.meta_description" rows="2" class="w-full rounded-lg border-gray-300 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            Schema Markup (JSON-LD)
+                        </label>
+                        <textarea
+                            v-model="form.schema_markup"
+                            rows="6"
+                            spellcheck="false"
+                            class="w-full rounded-lg border-gray-300 font-mono text-xs"
+                            placeholder='{"@context": "https://schema.org", "@type": "Article", "headline": "..."}'
+                        />
+                        <p class="text-xs text-gray-500 mt-1">
+                            Paste raw JSON-LD or a &lt;script type="application/ld+json"&gt;...&lt;/script&gt; block. Rendered in &lt;head&gt; for this article.
+                        </p>
+                        <p v-if="form.errors.schema_markup" class="text-xs text-red-600 mt-1">{{ form.errors.schema_markup }}</p>
                     </div>
                 </div>
             </div>

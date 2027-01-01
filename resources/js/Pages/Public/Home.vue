@@ -46,9 +46,13 @@ const clearSearch = () => {
     </Head>
 
     <PublicLayout>
-        <!-- Compact Search Bar -->
-        <div class="mb-8 flex justify-end">
-            <form @submit.prevent="submitSearch" class="relative w-full sm:w-72">
+        <!-- Page Heading & Search Bar -->
+        <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-gray-800">
+                {{ settings.default_meta_title || settings.site_name || 'Latest Articles' }}
+            </h1>
+
+            <form @submit.prevent="submitSearch" class="relative w-full sm:w-72 shrink-0">
                 <input
                     v-model="searchQuery"
                     type="text"

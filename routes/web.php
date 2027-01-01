@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DatabaseBackupController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\SiteSettingController;
@@ -48,6 +49,9 @@ Route::middleware(['auth', 'admin'])
 
         // Database SQL Backup
         Route::get('/backup/download', [DatabaseBackupController::class, 'download'])->name('backup.download');
+
+        // Media Upload (Rich Text Editor -> ImageKit)
+        Route::post('/media/upload', [MediaController::class, 'upload'])->name('media.upload');
 
         // Navbar / Menu Builder
         Route::get('/menu', [MenuItemController::class, 'index'])->name('menu.index');

@@ -6,16 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ArticleRequest;
 use App\Models\Article;
 use App\Models\Category;
+use App\Services\ImageUploadService;
 use App\Support\GeneratesUniqueSlug;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class ArticleController extends Controller
 {
     use GeneratesUniqueSlug;
+
+    public function __construct(
+        private readonly ImageUploadService $imageUpload
+    ) {
+    }
 
     public function index(Request $request): Response
     {
@@ -56,7 +62,11 @@ class ArticleController extends Controller
         }
 
         if ($request->hasFile('featured_image')) {
-            $data['featured_image'] = $request->file('featured_image')->store('articles', 'public');
+            try {
+                $data['featured_image'] = $this->imageUpload->upload($request->file('featured_image'), 'articles');
+            } catch (Throwable $e) {
+                return back()->withInput()->withErrors(['featured_image' => $e->getMessage()]);
+            }
         }
 
         Article::create($data);
@@ -87,15 +97,21 @@ class ArticleController extends Controller
         }
 
         if ($request->boolean('remove_featured_image') && $article->featured_image) {
-            Storage::disk('public')->delete($article->featured_image);
+            $this->imageUpload->delete($article->featured_image);
             $data['featured_image'] = null;
         }
 
         if ($request->hasFile('featured_image')) {
-            if ($article->featured_image) {
-                Storage::disk('public')->delete($article->featured_image);
+            try {
+                $newImage = $this->imageUpload->upload($request->file('featured_image'), 'articles');
+            } catch (Throwable $e) {
+                return back()->withInput()->withErrors(['featured_image' => $e->getMessage()]);
             }
-            $data['featured_image'] = $request->file('featured_image')->store('articles', 'public');
+
+            if ($article->featured_image) {
+                $this->imageUpload->delete($article->featured_image);
+            }
+            $data['featured_image'] = $newImage;
         }
 
         $article->update($data);
@@ -107,7 +123,7 @@ class ArticleController extends Controller
     public function destroy(Article $article): RedirectResponse
     {
         if ($article->featured_image) {
-            Storage::disk('public')->delete($article->featured_image);
+            $this->imageUpload->delete($article->featured_image);
         }
 
         $article->delete();

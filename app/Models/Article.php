@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\ImageUploadService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Str;
 
 class Article extends Model
 {
@@ -18,6 +18,7 @@ class Article extends Model
         'featured_image',
         'meta_title',
         'meta_description',
+        'schema_markup',
         'status',
         'is_featured',
         'published_at',
@@ -46,14 +47,6 @@ class Article extends Model
 
     public function getFeaturedImageUrlAttribute(): ?string
     {
-        if (!$this->featured_image) {
-            return null;
-        }
-
-        if (Str::startsWith($this->featured_image, ['http://', 'https://', '/'])) {
-            return $this->featured_image;
-        }
-
-        return '/storage/' . ltrim($this->featured_image, '/');
+        return ImageUploadService::resolveUrl($this->featured_image);
     }
 }

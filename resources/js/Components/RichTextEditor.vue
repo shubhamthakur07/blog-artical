@@ -4,7 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
-import { watch, onBeforeUnmount } from 'vue';
+import { watch, onBeforeUnmount, ref } from 'vue';
 import {
     Bold,
     Italic,
@@ -16,6 +16,9 @@ import {
     Quote,
     Link as LinkIcon,
     Image as ImageIcon,
+    Upload,
+    Code2,
+    Eye,
     Undo,
     Redo,
 } from 'lucide-vue-next';
@@ -58,14 +61,41 @@ const editor = useEditor({
     },
 });
 
+const isCodeMode = ref(false);
+const htmlCode = ref(props.modelValue || '');
+
 watch(
     () => props.modelValue,
     (val) => {
+        if (isCodeMode.value) {
+            if ((val || '') !== htmlCode.value) {
+                htmlCode.value = val || '';
+            }
+            return;
+        }
+
         if (editor.value && val !== editor.value.getHTML()) {
             editor.value.commands.setContent(val || '', false);
         }
     }
 );
+
+const toggleCodeMode = () => {
+    if (!isCodeMode.value) {
+        htmlCode.value = editor.value ? editor.value.getHTML() : (props.modelValue || '');
+        isCodeMode.value = true;
+    } else {
+        if (editor.value) {
+            editor.value.commands.setContent(htmlCode.value || '', false);
+        }
+        emit('update:modelValue', htmlCode.value);
+        isCodeMode.value = false;
+    }
+};
+
+const onCodeInput = () => {
+    emit('update:modelValue', htmlCode.value);
+};
 
 onBeforeUnmount(() => {
     editor.value?.destroy();
@@ -88,11 +118,52 @@ const addImage = () => {
         editor.value.chain().focus().setImage({ src: url }).run();
     }
 };
+
+const imageInput = ref(null);
+const uploadingImage = ref(false);
+const uploadError = ref('');
+
+const triggerImageUpload = () => {
+    uploadError.value = '';
+    imageInput.value?.click();
+};
+
+const handleImageUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    uploadingImage.value = true;
+    uploadError.value = '';
+
+    try {
+        const { data } = await window.axios.post('/admin/media/upload', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        if (data?.url) {
+            if (isCodeMode.value) {
+                const imgTag = `<img src="${data.url}" alt="" class="rounded-lg max-w-full h-auto my-4" />`;
+                htmlCode.value = htmlCode.value ? `${htmlCode.value}\n${imgTag}` : imgTag;
+                emit('update:modelValue', htmlCode.value);
+            } else {
+                editor.value.chain().focus().setImage({ src: data.url }).run();
+            }
+        }
+    } catch (err) {
+        uploadError.value = err?.response?.data?.message || 'Image upload failed.';
+    } finally {
+        uploadingImage.value = false;
+        event.target.value = '';
+    }
+};
 </script>
 
 <template>
     <div v-if="editor" class="border border-gray-300 rounded-lg bg-white overflow-hidden">
         <div class="flex flex-wrap items-center gap-1 p-2 bg-gray-50 border-b border-gray-200">
+            <div class="flex flex-wrap items-center gap-1" :class="{ 'opacity-40 pointer-events-none': isCodeMode }">
             <button
                 type="button"
                 @click="editor.chain().focus().toggleBold().run()"
@@ -212,8 +283,55 @@ const addImage = () => {
             >
                 <Redo class="w-4 h-4" />
             </button>
+            </div>
+
+            <button
+                type="button"
+                @click="triggerImageUpload"
+                :disabled="uploadingImage"
+                class="p-1.5 rounded text-gray-600 hover:bg-gray-200/60 disabled:opacity-40 flex items-center gap-1 text-xs"
+                title="Upload Image"
+            >
+                <Upload class="w-4 h-4" />
+                <span v-if="uploadingImage">Uploading...</span>
+            </button>
+            <input
+                ref="imageInput"
+                type="file"
+                accept="image/*"
+                class="hidden"
+                @change="handleImageUpload"
+            />
+
+            <button
+                type="button"
+                @click="toggleCodeMode"
+                :class="
+                    isCodeMode
+                        ? 'bg-slate-900 text-white'
+                        : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-100'
+                "
+                class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors"
+                :title="isCodeMode ? 'Switch to Visual Editor' : 'Edit HTML Code'"
+            >
+                <Eye v-if="isCodeMode" class="w-3.5 h-3.5" />
+                <Code2 v-else class="w-3.5 h-3.5" />
+                <span>{{ isCodeMode ? 'Visual' : 'HTML Code' }}</span>
+            </button>
         </div>
 
-        <EditorContent :editor="editor" />
+        <p v-if="uploadError" class="px-3 py-1.5 text-xs text-rose-600 bg-rose-50 border-b border-rose-100">
+            {{ uploadError }}
+        </p>
+
+        <textarea
+            v-if="isCodeMode"
+            v-model="htmlCode"
+            @input="onCodeInput"
+            spellcheck="false"
+            class="w-full min-h-[320px] p-4 font-mono text-xs sm:text-sm bg-slate-950 text-slate-100 border-0 focus:ring-0 focus:outline-none resize-y leading-relaxed block"
+            placeholder="<p>Write or paste HTML code here...</p>"
+        />
+        <EditorContent v-else :editor="editor" />
     </div>
 </template>

@@ -38,8 +38,8 @@ const socialLinks = computed(() => {
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 text-center">
                 <Link href="/" class="inline-flex flex-col items-center group">
                     <img
-                        v-if="settings.site_logo"
-                        :src="`/storage/${settings.site_logo}`"
+                        v-if="settings.site_logo_url"
+                        :src="settings.site_logo_url"
                         :alt="settings.site_name"
                         class="h-14 w-auto object-contain mb-2"
                     />

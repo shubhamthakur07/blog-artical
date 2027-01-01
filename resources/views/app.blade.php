@@ -18,7 +18,16 @@
 
         @php
             $siteSettings = \App\Models\SiteSetting::getAllMap();
+            $pageSchema = data_get($page, 'props.article.schema_markup')
+                ?? data_get($page, 'props.page.schema_markup')
+                ?? '';
         @endphp
+        @if(!empty($siteSettings['default_schema_markup']))
+            {!! \App\Support\SchemaMarkupHelper::render($siteSettings['default_schema_markup'], 'global') !!}
+        @endif
+        @if(!empty($pageSchema))
+            {!! \App\Support\SchemaMarkupHelper::render($pageSchema, 'page') !!}
+        @endif
         @if(!empty($siteSettings['head_scripts']))
             {!! $siteSettings['head_scripts'] !!}
         @endif

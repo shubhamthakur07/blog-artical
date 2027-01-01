@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\SchemaMarkupHelper;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -31,6 +32,7 @@ class ArticleRequest extends FormRequest
             'remove_featured_image' => ['nullable', 'boolean'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
+            'schema_markup' => ['nullable', 'string', SchemaMarkupHelper::validationRule()],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'is_featured' => ['boolean'],
             'published_at' => ['nullable', 'date'],

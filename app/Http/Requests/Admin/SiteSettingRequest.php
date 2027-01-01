@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\SchemaMarkupHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SiteSettingRequest extends FormRequest
@@ -28,6 +29,7 @@ class SiteSettingRequest extends FormRequest
             'social_youtube' => ['nullable', 'url', 'max:255'],
             'default_meta_title' => ['nullable', 'string', 'max:255'],
             'default_meta_description' => ['nullable', 'string', 'max:500'],
+            'default_schema_markup' => ['nullable', 'string', SchemaMarkupHelper::validationRule()],
             'head_scripts' => ['nullable', 'string'],
             'body_scripts' => ['nullable', 'string'],
         ];
