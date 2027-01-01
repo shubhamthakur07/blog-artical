@@ -39,7 +39,9 @@ const emit = defineEmits(['update:modelValue']);
 const editor = useEditor({
     content: props.modelValue,
     extensions: [
-        StarterKit,
+        StarterKit.configure({
+            link: false,
+        }),
         Link.configure({
             openOnClick: false,
             HTMLAttributes: { class: 'text-teal-700 underline' },

@@ -17,7 +17,7 @@ class SiteSettingRequest extends FormRequest
         return [
             'site_name' => ['required', 'string', 'max:120'],
             'site_tagline' => ['nullable', 'string', 'max:255'],
-            'site_logo' => ['nullable', 'image', 'max:2048'],
+            'site_logo' => ['nullable', 'image', 'max:5120'],
             'remove_site_logo' => ['nullable', 'boolean'],
             'primary_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'background_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
