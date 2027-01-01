@@ -24,6 +24,7 @@ const primaryColor = computed(() => page.props.site_settings?.primary_color || '
             <Link
                 v-else
                 :href="link.url"
+                prefetch
                 class="px-3.5 py-2 text-sm font-medium rounded-full transition-colors"
                 :class="link.active ? 'text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-100 shadow-sm'"
                 :style="link.active ? { backgroundColor: primaryColor } : {}"

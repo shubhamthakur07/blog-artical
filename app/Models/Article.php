@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\ImageUploadService;
+use App\Support\LocalCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,12 @@ class Article extends Model
     ];
 
     protected $appends = ['featured_image_url'];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => LocalCache::bumpContentVersion());
+        static::deleted(fn () => LocalCache::bumpContentVersion());
+    }
 
     public function category(): BelongsTo
     {

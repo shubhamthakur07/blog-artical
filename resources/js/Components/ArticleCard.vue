@@ -17,7 +17,7 @@ const primaryColor = computed(() => page.props.site_settings?.primary_color || '
     <article
         class="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col"
     >
-        <Link :href="`/article/${article.slug}`" class="block overflow-hidden bg-gray-100">
+        <Link :href="`/article/${article.slug}`" prefetch class="block overflow-hidden bg-gray-100">
             <img
                 v-if="article.featured_image_url"
                 :src="article.featured_image_url"
@@ -37,6 +37,7 @@ const primaryColor = computed(() => page.props.site_settings?.primary_color || '
             <Link
                 v-if="article.category"
                 :href="`/category/${article.category.slug}`"
+                prefetch
                 class="text-[11px] font-semibold uppercase tracking-widest mb-2 inline-block"
                 :style="{ color: primaryColor }"
             >
@@ -44,7 +45,7 @@ const primaryColor = computed(() => page.props.site_settings?.primary_color || '
             </Link>
 
             <h2 class="font-serif text-lg font-bold text-gray-800 leading-snug line-clamp-2 mb-2.5">
-                <Link :href="`/article/${article.slug}`" class="hover:opacity-80 transition-opacity">
+                <Link :href="`/article/${article.slug}`" prefetch class="hover:opacity-80 transition-opacity">
                     {{ article.title }}
                 </Link>
             </h2>
@@ -56,6 +57,7 @@ const primaryColor = computed(() => page.props.site_settings?.primary_color || '
             <div class="pt-1">
                 <Link
                     :href="`/article/${article.slug}`"
+                    prefetch
                     class="inline-block rounded-full px-6 py-2 text-xs font-bold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
                     :style="{ backgroundColor: primaryColor }"
                 >

@@ -32,6 +32,7 @@ const primaryColor = computed(() => settings.value.primary_color || '#6fb3b8');
                 v-for="cat in categories"
                 :key="cat.id"
                 :href="`/category/${cat.slug}`"
+                prefetch
                 class="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow p-6 flex flex-col justify-between"
             >
                 <div>

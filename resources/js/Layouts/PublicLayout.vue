@@ -36,7 +36,7 @@ const socialLinks = computed(() => {
         <!-- White Header -->
         <header class="bg-white border-b border-gray-100">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 text-center">
-                <Link href="/" class="inline-flex flex-col items-center group">
+                <Link href="/" prefetch class="inline-flex flex-col items-center group">
                     <img
                         v-if="settings.site_logo_url"
                         :src="settings.site_logo_url"
@@ -82,6 +82,7 @@ const socialLinks = computed(() => {
                         <Link
                             v-else
                             :href="item.resolved_url"
+                            prefetch
                             class="text-white text-xs font-bold uppercase tracking-widest hover:opacity-80 transition-opacity"
                         >
                             {{ item.label }}
@@ -119,6 +120,7 @@ const socialLinks = computed(() => {
                         <Link
                             v-else
                             :href="item.resolved_url"
+                            prefetch
                             class="text-white text-xs font-bold uppercase tracking-widest py-2 px-2 rounded hover:bg-white/10"
                             @click="mobileMenuOpen = false"
                         >

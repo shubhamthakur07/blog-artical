@@ -89,6 +89,7 @@ const navItems = [
                     v-for="item in navItems"
                     :key="item.href"
                     :href="item.href"
+                    prefetch
                     @click="sidebarOpen = false"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
                     :class="
