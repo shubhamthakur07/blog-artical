@@ -64,6 +64,8 @@ class MenuItemController extends Controller
             MenuItem::where('id', $entry['id'])->update(['sort_order' => $entry['sort_order']]);
         }
 
+        MenuItem::clearCache();
+
         return back()->with('success', 'Menu order saved.');
     }
 

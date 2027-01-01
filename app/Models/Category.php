@@ -18,6 +18,12 @@ class Category extends Model
         'is_active' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => MenuItem::clearCache());
+        static::deleted(fn () => MenuItem::clearCache());
+    }
+
     public function articles(): HasMany
     {
         return $this->hasMany(Article::class);

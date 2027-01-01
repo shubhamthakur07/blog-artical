@@ -19,4 +19,10 @@ class Page extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => MenuItem::clearCache());
+        static::deleted(fn () => MenuItem::clearCache());
+    }
 }

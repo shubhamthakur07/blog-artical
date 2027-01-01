@@ -3,11 +3,20 @@
 namespace App\Models;
 
 use App\Services\ImageUploadService;
+use App\Support\LocalCache;
 use Illuminate\Database\Eloquent\Model;
 
 class SiteSetting extends Model
 {
+    private const CACHE_KEY = 'site_settings_map_v1';
+
     protected $fillable = ['key', 'value'];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::clearCache());
+        static::deleted(fn () => static::clearCache());
+    }
 
     public static function defaults(): array
     {
@@ -33,11 +42,13 @@ class SiteSetting extends Model
 
     public static function getAllMap(): array
     {
-        $stored = static::query()->pluck('value', 'key')->toArray();
-        $merged = array_merge(static::defaults(), $stored);
-        $merged['site_logo_url'] = ImageUploadService::resolveUrl($merged['site_logo'] ?? null);
+        return LocalCache::store()->remember(self::CACHE_KEY, 300, function (): array {
+            $stored = static::query()->pluck('value', 'key')->toArray();
+            $merged = array_merge(static::defaults(), $stored);
+            $merged['site_logo_url'] = ImageUploadService::resolveUrl($merged['site_logo'] ?? null);
 
-        return $merged;
+            return $merged;
+        });
     }
 
     public static function setMany(array $values): void
@@ -48,5 +59,12 @@ class SiteSetting extends Model
                 ['value' => $value]
             );
         }
+
+        static::clearCache();
+    }
+
+    public static function clearCache(): void
+    {
+        LocalCache::store()->forget(self::CACHE_KEY);
     }
 }
